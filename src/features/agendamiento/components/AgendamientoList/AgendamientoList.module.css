@@ -18,7 +18,7 @@
 
 .table th {
     padding: 13px 16px;
-    text-align: left;
+    text-align: center;
     font-size: 0.78rem;
     font-weight: var(--font-weight-semibold);
     color: var(--text-secondary);
@@ -166,7 +166,7 @@
 .btnEdit:hover,
 .btnDelete:hover {
     transform: scale(1.08);
-    opacity: .9;
+    opacity: 0.9;
 }
 
 .btnCheck {
