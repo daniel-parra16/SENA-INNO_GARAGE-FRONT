@@ -1,14 +1,22 @@
-import { Edit, Trash2, Undo2 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { StatusBadge } from '../../../../components/ui/StatusBadge';
-import styles from './VehiculoList.module.css';
+import { Edit, Trash2, Undo2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { StatusBadge } from "../../../../components/ui/StatusBadge";
+import styles from "./VehiculoList.module.css";
 
 const ITEMS_PER_PAGE = 10;
 
-export default function VehiculoList({ vehiculos, onEdit, onToggle }) {
+export default function VehiculoList({
+    vehiculos,
+    canEdit = true,
+    onEdit,
+    onToggle,
+}) {
     const [currentPage, setCurrentPage] = useState(1);
 
-    const totalPages = Math.max(1, Math.ceil(vehiculos.length / ITEMS_PER_PAGE));
+    const totalPages = Math.max(
+        1,
+        Math.ceil(vehiculos.length / ITEMS_PER_PAGE),
+    );
 
     useEffect(() => {
         if (currentPage > totalPages) {
@@ -21,8 +29,12 @@ export default function VehiculoList({ vehiculos, onEdit, onToggle }) {
         return vehiculos.slice(start, start + ITEMS_PER_PAGE);
     }, [vehiculos, currentPage]);
 
-    const firstItem = vehiculos.length === 0 ? 0 : (currentPage - 1) * ITEMS_PER_PAGE + 1;
-    const lastItem = vehiculos.length === 0 ? 0 : Math.min(currentPage * ITEMS_PER_PAGE, vehiculos.length);
+    const firstItem =
+        vehiculos.length === 0 ? 0 : (currentPage - 1) * ITEMS_PER_PAGE + 1;
+    const lastItem =
+        vehiculos.length === 0
+            ? 0
+            : Math.min(currentPage * ITEMS_PER_PAGE, vehiculos.length);
 
     const pageNumbers = useMemo(() => {
         const maxVisible = 5;
@@ -61,11 +73,16 @@ export default function VehiculoList({ vehiculos, onEdit, onToggle }) {
                             </tr>
                         ) : (
                             paginatedVehiculos.map((v, index) => {
-                                const itemIndex = (currentPage - 1) * ITEMS_PER_PAGE + index + 1;
+                                const itemIndex =
+                                    (currentPage - 1) * ITEMS_PER_PAGE +
+                                    index +
+                                    1;
 
                                 return (
                                     <tr key={v.id ?? v.placa ?? itemIndex}>
-                                        <td className={styles.idCell}>{itemIndex}</td>
+                                        <td className={styles.idCell}>
+                                            {itemIndex}
+                                        </td>
 
                                         <td>{v.nombre_completo}</td>
                                         <td>{v.placa}</td>
@@ -76,36 +93,55 @@ export default function VehiculoList({ vehiculos, onEdit, onToggle }) {
 
                                         <td>
                                             <StatusBadge
-                                                status={v.activo ? "Activo" : "Inactivo"}
+                                                status={
+                                                    v.activo
+                                                        ? "Activo"
+                                                        : "Inactivo"
+                                                }
                                             />
                                         </td>
 
                                         <td>
-                                            <div className={styles.actionButtons}>
+                                            <div
+                                                className={styles.actionButtons}
+                                            >
+                                                {canEdit && onEdit && (
+                                                    <button
+                                                        className={
+                                                            styles.actionBtn
+                                                        }
+                                                        title="Editar"
+                                                        onClick={() =>
+                                                            onEdit(v)
+                                                        }
+                                                    >
+                                                        <Edit size={18} />
+                                                    </button>
+                                                )}
 
-                                                {/* EDITAR */}
-                                                <button
-                                                    className={styles.actionBtn}
-                                                    title="Editar"
-                                                    onClick={() => onEdit(v)}
-                                                >
-                                                    <Edit size={18} />
-                                                </button>
-
-                                                {/* TOGGLE */}
-                                                <button
-                                                    className={`${styles.actionBtn} ${v.activo
-                                                        ? styles.actionBtnDanger
-                                                        : styles.actionBtnSuccess
+                                                {canEdit && onToggle && (
+                                                    <button
+                                                        className={`${styles.actionBtn} ${
+                                                            v.activo
+                                                                ? styles.actionBtnDanger
+                                                                : styles.actionBtnSuccess
                                                         }`}
-                                                    title={v.activo ? "Desactivar" : "Reactivar"}
-                                                    onClick={() => onToggle(v)}
-                                                >
-                                                    {v.activo
-                                                        ? <Trash2 size={18} />
-                                                        : <Undo2 size={18} />}
-                                                </button>
-
+                                                        title={
+                                                            v.activo
+                                                                ? "Desactivar"
+                                                                : "Reactivar"
+                                                        }
+                                                        onClick={() =>
+                                                            onToggle(v)
+                                                        }
+                                                    >
+                                                        {v.activo ? (
+                                                            <Trash2 size={18} />
+                                                        ) : (
+                                                            <Undo2 size={18} />
+                                                        )}
+                                                    </button>
+                                                )}
                                             </div>
                                         </td>
                                     </tr>
@@ -125,16 +161,18 @@ export default function VehiculoList({ vehiculos, onEdit, onToggle }) {
                     <div className={styles.paginationControls}>
                         <button
                             className={styles.paginationBtn}
-                            onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                            onClick={() =>
+                                setCurrentPage((prev) => Math.max(1, prev - 1))
+                            }
                             disabled={currentPage === 1}
                         >
                             Anterior
                         </button>
 
-                        {pageNumbers.map(page => (
+                        {pageNumbers.map((page) => (
                             <button
                                 key={page}
-                                className={`${styles.paginationBtn} ${currentPage === page ? styles.paginationBtnActive : ''}`}
+                                className={`${styles.paginationBtn} ${currentPage === page ? styles.paginationBtnActive : ""}`}
                                 onClick={() => setCurrentPage(page)}
                             >
                                 {page}
@@ -143,7 +181,11 @@ export default function VehiculoList({ vehiculos, onEdit, onToggle }) {
 
                         <button
                             className={styles.paginationBtn}
-                            onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                            onClick={() =>
+                                setCurrentPage((prev) =>
+                                    Math.min(totalPages, prev + 1),
+                                )
+                            }
                             disabled={currentPage === totalPages}
                         >
                             Siguiente
