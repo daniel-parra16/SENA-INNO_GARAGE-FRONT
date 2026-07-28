@@ -1,101 +1,140 @@
-import { useEffect, useState } from 'react';
-import { useAuth } from '../../store/authContext';
-import OrdenList from './components/OrdenList';
-import OrdenFilters from './components/OrdenFilters';
+import { useEffect, useState } from "react";
+import { useAuth } from "../../store/authContext";
+import OrdenList from "./components/OrdenList";
+import OrdenFilters from "./components/OrdenFilters";
 
-import LoadingModal from '../../components/ui/LoadingModal/LoadingModal';
-import Modal from '../../components/ui/Modal/modal';
-import ConfirmModal from '../../components/ui/ConfirmModal/ConfirmModal';
+import LoadingModal from "../../components/ui/LoadingModal/LoadingModal";
+import Modal from "../../components/ui/Modal/modal";
+import ConfirmModal from "../../components/ui/ConfirmModal/ConfirmModal";
 
-import { getAllOrdenes, deleteOrden, changeEstado } from './services';
+import {
+    getAllOrdenes,
+    getOrdenesByUser,
+    deleteOrden,
+    changeEstado,
+} from "./services";
 
-import styles from './OrdenesView.module.css';
+import styles from "./OrdenesView.module.css";
 
 export default function OrdenesView() {
-  const { user } = useAuth();
-  const [ordenes, setOrdenes] = useState([]);
-  const [filters, setFilters] = useState({ search: '', estado: 'all', page: 0, size: 20 });
+    const { user } = useAuth();
+    const [ordenes, setOrdenes] = useState([]);
+    const [filters, setFilters] = useState({
+        search: "",
+        estado: "all",
+        page: 0,
+        size: 20,
+    });
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [showModal, setShowModal] = useState(false);
-  const [message, setMessage] = useState('');
-  const [title, setTitle] = useState('');
-  const [type, setType] = useState('info');
+    const [isLoading, setIsLoading] = useState(false);
+    const [showModal, setShowModal] = useState(false);
+    const [message, setMessage] = useState("");
+    const [title, setTitle] = useState("");
+    const [type, setType] = useState("info");
 
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [ordenToDelete, setOrdenToDelete] = useState(null);
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [ordenToDelete, setOrdenToDelete] = useState(null);
 
-  const fetchOrdenes = async () => {
-    setIsLoading(true);
-    try {
-      const params = { page: filters.page, size: filters.size };
-      if (filters.search?.trim()) params.busqueda = filters.search.trim();
-      if (filters.estado && filters.estado !== 'all') params.estado = filters.estado;
+    const fetchOrdenes = async () => {
+        setIsLoading(true);
+        try {
+            if (user?.rol === "cliente") {
+                const data = await getOrdenesByUser();
+                setOrdenes(data?.contenido || data || []);
+            } else {
+                const params = { page: filters.page, size: filters.size };
+                if (filters.search?.trim())
+                    params.busqueda = filters.search.trim();
+                if (filters.estado && filters.estado !== "all")
+                    params.estado = filters.estado;
 
-      const data = await getAllOrdenes(params);
-      setOrdenes(data.contenido || []);
-    } catch {
-      setTitle('Error');
-      setType('error');
-      setMessage('No se pudieron cargar las órdenes');
-      setShowModal(true);
-    }
-    setIsLoading(false);
-  };
+                const data = await getAllOrdenes(params);
+                setOrdenes(data.contenido || []);
+            }
+        } catch {
+            setTitle("Error");
+            setType("error");
+            setMessage("No se pudieron cargar las órdenes");
+            setShowModal(true);
+        }
+        setIsLoading(false);
+    };
 
-  useEffect(() => { fetchOrdenes(); }, [filters]);
+    useEffect(() => {
+        if (user?.rol === "cliente") {
+            fetchOrdenes();
+        }
+    }, [user]);
 
-  const handleConfirmDelete = async () => {
-    setIsLoading(true);
-    try {
-      await deleteOrden(ordenToDelete.id);
-      setTitle('Éxito');
-      setType('success');
-      setMessage('Orden desactivada correctamente');
-      await fetchOrdenes();
-    } catch {
-      setTitle('Error');
-      setType('error');
-      setMessage('No se pudo eliminar');
-    }
-    setConfirmOpen(false);
-    setOrdenToDelete(null);
-    setIsLoading(false);
-    setShowModal(true);
-  };
+    useEffect(() => {
+        if (user?.rol !== "cliente") {
+            fetchOrdenes();
+        }
+    }, [user, filters]);
 
-  return (
-    <>
-      {isLoading && <LoadingModal mensaje="Procesando..." />}
+    const handleConfirmDelete = async () => {
+        setIsLoading(true);
+        try {
+            await deleteOrden(ordenToDelete.id);
+            setTitle("Éxito");
+            setType("success");
+            setMessage("Orden desactivada correctamente");
+            await fetchOrdenes();
+        } catch {
+            setTitle("Error");
+            setType("error");
+            setMessage("No se pudo eliminar");
+        }
+        setConfirmOpen(false);
+        setOrdenToDelete(null);
+        setIsLoading(false);
+        setShowModal(true);
+    };
 
-      {showModal && (
-        <Modal title={title} message={message} onClose={() => setShowModal(false)} type={type} />
-      )}
+    return (
+        <>
+            {isLoading && <LoadingModal mensaje="Procesando..." />}
 
-      <ConfirmModal
-        isOpen={confirmOpen}
-        title="Eliminar orden"
-        message="¿Seguro que deseas desactivar esta orden?"
-        onConfirm={handleConfirmDelete}
-        onCancel={() => setConfirmOpen(false)}
-      />
+            {showModal && (
+                <Modal
+                    title={title}
+                    message={message}
+                    onClose={() => setShowModal(false)}
+                    type={type}
+                />
+            )}
 
-      <div className={styles.container}>
-        <div className={styles.header}>
-          <h1 className={styles.title}>Órdenes</h1>
-          <p className={styles.subtitle}>Administra las órdenes del taller</p>
-        </div>
+            <ConfirmModal
+                isOpen={confirmOpen}
+                title="Eliminar orden"
+                message="¿Seguro que deseas desactivar esta orden?"
+                onConfirm={handleConfirmDelete}
+                onCancel={() => setConfirmOpen(false)}
+            />
 
-        <OrdenFilters filters={filters} onFilterChange={setFilters} />
+            <div className={styles.container}>
+                <div className={styles.header}>
+                    <h1 className={styles.title}>Órdenes</h1>
+                    <p className={styles.subtitle}>
+                        Administra las órdenes del taller
+                    </p>
+                </div>
 
-        <OrdenList
-          ordenes={ordenes}
-          canEdit={user?.rol !== 'cliente'}
-          onDelete={(o) => { setOrdenToDelete(o); setConfirmOpen(true); }}
-          onChangeEstado={changeEstado}
-          onRefresh={fetchOrdenes}
-        />
-      </div>
-    </>
-  );
+                <OrdenFilters filters={filters} onFilterChange={setFilters} />
+
+                <OrdenList
+                    ordenes={ordenes}
+                    canEdit={user?.rol !== "cliente"}
+                    onDelete={(o) => {
+                        setOrdenToDelete(o);
+                        setConfirmOpen(true);
+                    }}
+                    onChangeEstado={
+                        user?.rol !== "cliente" ? changeEstado : undefined
+                    }
+                    onRefresh={fetchOrdenes}
+                />
+            </div>
+        </>
+    );
 }

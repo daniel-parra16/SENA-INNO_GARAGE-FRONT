@@ -1,9 +1,13 @@
-import { Filter, Plus } from 'lucide-react';
-import { SearchBar } from '../../../../components/ui/SearchBar/SearchBar';
-import styles from './VehiculoFilters.module.css';
+import { Filter, Plus } from "lucide-react";
+import { SearchBar } from "../../../../components/ui/SearchBar/SearchBar";
+import styles from "./VehiculoFilters.module.css";
 
-export default function VehiculoFilters({ filters, onFilterChange, onNew }) {
-
+export default function VehiculoFilters({
+    filters,
+    onFilterChange,
+    onNew,
+    canCreate = true,
+}) {
     const handleSearchChange = (value) => {
         onFilterChange({ ...filters, search: value });
     };
@@ -35,10 +39,12 @@ export default function VehiculoFilters({ filters, onFilterChange, onNew }) {
                     </select>
                 </div>
 
-                <button className={styles.newVehiculoBtn} onClick={onNew}>
-                    <Plus size={18} />
-                    Nuevo Vehículo
-                </button>
+                {canCreate && (
+                    <button className={styles.newVehiculoBtn} onClick={onNew}>
+                        <Plus size={18} />
+                        Nuevo Vehículo
+                    </button>
+                )}
             </div>
         </div>
     );
