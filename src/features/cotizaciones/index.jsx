@@ -256,6 +256,7 @@ export default function CotizacionesView() {
                 <CotizacionFilters
                     filters={filters}
                     onFilterChange={setFilters}
+                    userRole={user?.rol}
                     onNew={() => {
                         setSelected(null);
                         setIsModalOpen(true);

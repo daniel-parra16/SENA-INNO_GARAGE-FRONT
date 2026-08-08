@@ -14,22 +14,21 @@ import NewPasswordView from '../features/auth/NewPasswordView.jsx';
 import VehiculosView from '../features/vehiculos';
 import InventarioView from '../features/inventario';
 
-// Permite que solo accedan los usuarios no logueados.
-function GuestRoute({ children }) {
-  const { user } = useAuth();
-
-  return !user ? children : <Navigate to="/" replace />;
-}
-
-// Proteje las rutas en caso que el usuario no se encuentre logueado.
 function ProtectedRoute({ children }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  if (loading) return null; // o un spinner
   return user ? children : <Navigate to="/login" replace />;
 }
 
-// Proteje las rutas que requieren un rol específico
+function GuestRoute({ children }) {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  return !user ? children : <Navigate to="/" replace />;
+}
+
 function RoleRoute({ children, roles }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  if (loading) return null;
   if (!user) return <Navigate to="/login" replace />;
   if (!roles.includes(user.rol)) return <Navigate to="/" replace />;
   return children;
