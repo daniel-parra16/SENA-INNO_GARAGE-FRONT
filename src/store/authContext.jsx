@@ -20,6 +20,7 @@ const roleMap = {
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [sessionExpired, setSessionExpired] = useState(false);
+    const [loading, setLoading] = useState(true); // 👈 nuevo: indica si aún estamos verificando la sesión guardada
 
     // Cargar sesión guardada al iniciar la app
     useEffect(() => {
@@ -44,6 +45,9 @@ export function AuthProvider({ children }) {
                 localStorage.removeItem("auth");
             }
         }
+
+        // ✅ Ya terminamos de verificar el localStorage, sea cual sea el resultado
+        setLoading(false);
 
         // ✅ El listener se registra SIEMPRE, independiente de si hay sesión
         const handleExpired = () => setSessionExpired(true);
@@ -75,7 +79,7 @@ export function AuthProvider({ children }) {
     };
 
     return (
-        <AuthContext.Provider value={{ user, login, logout, sessionExpired, setSessionExpired }}>
+        <AuthContext.Provider value={{ user, login, logout, sessionExpired, setSessionExpired, loading }}>
             {children}
         </AuthContext.Provider>
     );
