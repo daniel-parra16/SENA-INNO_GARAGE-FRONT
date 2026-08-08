@@ -66,10 +66,9 @@ export default function CotizacionList({
                         <tr key={item.id} className={styles.row}>
                             <td>
                                 <span className={styles.clientName}>
-                                    {item.usuarioNombres &&
-                                    item.usuarioApellidos
-                                        ? `${item.usuarioNombres} ${item.usuarioApellidos}`
-                                        : item.usuarioId || "—"}
+                                    {item.usuarioId} <br />
+                                    {item.usuarioNombres}{" "}
+                                    {item.usuarioApellidos}
                                 </span>
                             </td>
                             <td>
@@ -99,45 +98,104 @@ export default function CotizacionList({
                             </td>
                             <td>
                                 <div className={styles.actions}>
-                                    {item.estado === "PENDIENTE" && (
+                                    {userRole === "cliente" ? (
                                         <>
-                                            <button
-                                                className={styles.btnAprobar}
-                                                title="Aprobar"
-                                                onClick={() =>
-                                                    onAprobarOrden(item)
-                                                }
-                                            >
-                                                <Check size={15} />
-                                            </button>
-                                            <button
-                                                className={styles.btnDelete}
-                                                title="Cancelar"
-                                                onClick={() => onCancel(item)}
-                                            >
-                                                <XCircle size={15} />
-                                            </button>
+                                            {item.estado === "PENDIENTE" && (
+                                                <button
+                                                    className={styles.btnDelete}
+                                                    title="Cancelar"
+                                                    onClick={() =>
+                                                        onCancel(item)
+                                                    }
+                                                >
+                                                    <XCircle size={15} />
+                                                </button>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <>
+                                            {item.estado === "APROBADA" ? (
+                                                <>
+                                                    <button
+                                                        className={
+                                                            styles.btnEdit
+                                                        }
+                                                        title="Editar"
+                                                        onClick={() =>
+                                                            onEdit(item)
+                                                        }
+                                                    >
+                                                        <Edit size={15} />
+                                                    </button>
+
+                                                    <button
+                                                        className={
+                                                            styles.btnDelete
+                                                        }
+                                                        title="Eliminar"
+                                                        onClick={() =>
+                                                            onDelete(item)
+                                                        }
+                                                    >
+                                                        <Trash2 size={15} />
+                                                    </button>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <button
+                                                        className={
+                                                            styles.btnAprobar
+                                                        }
+                                                        title="Aprobar"
+                                                        onClick={() =>
+                                                            onAprobarOrden(item)
+                                                        }
+                                                    >
+                                                        <Check size={15} />
+                                                    </button>
+
+                                                    <button
+                                                        className={
+                                                            styles.btnDelete
+                                                        }
+                                                        title="Cancelar"
+                                                        onClick={() =>
+                                                            onCancel(item)
+                                                        }
+                                                    >
+                                                        <XCircle size={15} />
+                                                    </button>
+
+                                                    {item.estado !==
+                                                        "RECHAZADA" && (
+                                                        <button
+                                                            className={
+                                                                styles.btnEdit
+                                                            }
+                                                            title="Editar"
+                                                            onClick={() =>
+                                                                onEdit(item)
+                                                            }
+                                                        >
+                                                            <Edit size={15} />
+                                                        </button>
+                                                    )}
+
+                                                    <button
+                                                        className={
+                                                            styles.btnDelete
+                                                        }
+                                                        title="Eliminar"
+                                                        onClick={() =>
+                                                            onDelete(item)
+                                                        }
+                                                    >
+                                                        <Trash2 size={15} />
+                                                    </button>
+                                                </>
+                                            )}
                                         </>
                                     )}
-
-                                    {item.estado !== "RECHAZADA" &&
-                                        item.estado !== "APROBADA" && (
-                                            <button
-                                                className={styles.btnEdit}
-                                                title="Editar"
-                                                onClick={() => onEdit(item)}
-                                            >
-                                                <Edit size={15} />
-                                            </button>
-                                        )}
-
-                                    <button
-                                        className={styles.btnDelete}
-                                        title="Eliminar"
-                                        onClick={() => onDelete(item)}
-                                    >
-                                        <Trash2 size={15} />
-                                    </button>
                                 </div>
                             </td>
                         </tr>
