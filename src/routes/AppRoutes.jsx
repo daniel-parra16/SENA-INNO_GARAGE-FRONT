@@ -84,7 +84,7 @@ export default function AppRoutes() {
           </RoleRoute>
         } />
         <Route path="vehiculos" element={
-          <RoleRoute roles={["admin", "mecanico"]}>
+          <RoleRoute roles={["admin", "mecanico", "cliente"]}>
             <VehiculosView />
           </RoleRoute>
         } />

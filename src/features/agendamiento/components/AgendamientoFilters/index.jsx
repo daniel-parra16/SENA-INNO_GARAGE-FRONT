@@ -1,10 +1,15 @@
-import { useEffect, useState } from 'react';
-import { Plus, RotateCcw, Search } from 'lucide-react';
-import styles from './AgendamientoFilters.module.css';
-import { getTiposEstado } from '../../services';
+import { useEffect, useState } from "react";
+import { Plus, RotateCcw } from "lucide-react";
+import styles from "./AgendamientoFilters.module.css";
+import { getTiposEstado } from "../../services";
 
-export default function AgendamientoFilters({ filters, onFilterChange, onNew }) {
+export default function AgendamientoFilters({
+    filters,
+    onFilterChange,
+    onNew,
+}) {
     const [estados, setEstados] = useState([]);
+
     const [localSearch, setLocalSearch] = useState(filters.search);
 
     useEffect(() => {
@@ -17,12 +22,43 @@ export default function AgendamientoFilters({ filters, onFilterChange, onNew }) 
                 const data = await getTiposEstado();
                 setEstados(data || []);
             } catch (err) {
-                console.error('Error cargando estados', err);
+                console.error("Error cargando estados", err);
             }
         };
 
         loadEstados();
     }, []);
+
+    const handleSearchChange = (e) => {
+        const value = e.target.value;
+
+        setLocalSearch(value);
+
+        onFilterChange({
+            ...filters,
+            search: value,
+            page: 0,
+        });
+    };
+
+    const handleReset = () => {
+        setLocalSearch("");
+
+        onFilterChange({
+            ...filters,
+            search: "",
+            estado: "all",
+            page: 0,
+        });
+    };
+
+    const handleStatusChange = (e) => {
+        onFilterChange({
+            ...filters,
+            estado: e.target.value,
+            page: 0,
+        });
+    };
 
     return (
         <div className={styles.filtersContainer}>
@@ -32,31 +68,15 @@ export default function AgendamientoFilters({ filters, onFilterChange, onNew }) 
                     type="text"
                     placeholder="Buscar por cliente, vehículo o estado..."
                     value={localSearch}
-                    onChange={(e) => setLocalSearch(e.target.value)}
+                    onChange={handleSearchChange}
                 />
             </div>
 
             <div className={styles.actions}>
                 <button
-                    className={styles.searchBtn}
-                    title="Buscar"
-                    onClick={() =>
-                        onFilterChange({
-                            ...filters,
-                            search: localSearch,
-                            page: 0
-                        })
-                    }
-                >
-                    <Search size={16} />
-                </button>
-
-                <button
                     className={styles.resetBtn}
                     title="Limpiar filtros"
-                    onClick={() =>
-                        onFilterChange({ ...filters, search: '', estado: 'all', page: 0 })
-                    }
+                    onClick={handleReset}
                 >
                     <RotateCcw size={16} />
                 </button>
@@ -64,9 +84,7 @@ export default function AgendamientoFilters({ filters, onFilterChange, onNew }) 
                 <select
                     className={styles.select}
                     value={filters.estado}
-                    onChange={(e) =>
-                        onFilterChange({ ...filters, estado: e.target.value, page: 0 })
-                    }
+                    onChange={handleStatusChange}
                 >
                     <option value="all">Todos los estados</option>
 
@@ -77,7 +95,10 @@ export default function AgendamientoFilters({ filters, onFilterChange, onNew }) 
                     ))}
                 </select>
 
-                <button className={styles.newBtn} onClick={onNew}>
+                <button
+                    className={styles.newBtn}
+                    onClick={onNew}
+                >
                     <Plus size={16} />
                     Nuevo agendamiento
                 </button>

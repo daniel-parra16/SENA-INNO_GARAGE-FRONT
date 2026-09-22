@@ -11,9 +11,8 @@ import {
     getAgendamientosByUser,
     createAgendamiento,
     updateAgendamiento,
-    changeAgendamientoLlegada,
-    deleteAgendamiento,
     changeAgendamientoEstado,
+    deleteAgendamiento,
 } from "./services";
 import { createCotizacion } from "../cotizaciones/services";
 import styles from "./AgendamientoView.module.css";
@@ -22,46 +21,36 @@ import { useAuth } from "../../store/authContext";
 
 export default function AgendamientoView() {
     const [agendamientos, setAgendamientos] = useState([]);
+
     const [filters, setFilters] = useState({
         search: "",
         estado: "all",
         page: 0,
         size: 20,
     });
+
     const [selected, setSelected] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
+
     const [isLoading, setIsLoading] = useState(false);
     const [showModal, setShowModal] = useState(false);
+
     const [message, setMessage] = useState("");
     const [title, setTitle] = useState("");
     const [type, setType] = useState("info");
+
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [itemToDelete, setItemToDelete] = useState(null);
-    const [debouncedSearch, setDebouncedSearch] = useState(filters.search);
+
     const { user } = useAuth();
 
-    // Estado para el modal de cotización
     const [cotizacionModalOpen, setCotizacionModalOpen] = useState(false);
     const [agendamientoParaCotizar, setAgendamientoParaCotizar] =
         useState(null);
 
-    const handleNoShow = async (id) => {
-        setIsLoading(true);
-        try {
-            await changeAgendamientoEstado(id, "NO_SE_PRESENTA");
-            setMessage("Registrado como no presentado");
-            setType("success");
-            setTitle("Éxito");
-            setShowModal(true);
-            await fetchAgendamientos();
-        } catch {
-            setType("error");
-            setTitle("Error");
-            setMessage("No se pudo actualizar el estado");
-            setShowModal(true);
-        }
-        setIsLoading(false);
-    };
+    // =========================================================
+    // FETCH
+    // =========================================================
 
     const fetchAgendamientos = async () => {
         setIsLoading(true);
@@ -69,53 +58,123 @@ export default function AgendamientoView() {
         try {
             if (user?.rol === "cliente") {
                 const data = await getAgendamientosByUser();
-                setAgendamientos(data || []);
+
+                setAgendamientos(
+                    Array.isArray(data)
+                        ? data
+                        : data?.contenido || [],
+                );
             } else {
                 const params = {
                     page: filters.page,
                     size: filters.size,
                 };
 
-                if (debouncedSearch?.trim()) {
-                    params.busqueda = debouncedSearch.trim();
-                }
+                // IMPORTANTE:
+                // Ya NO enviamos filters.search al backend.
+                // La búsqueda se hará completamente en el frontend.
 
                 if (filters.estado && filters.estado !== "all") {
                     params.estado = filters.estado;
                 }
 
                 const data = await getAllAgendamientos(params);
-                setAgendamientos(data.contenido || []);
+
+                setAgendamientos(data?.contenido || []);
             }
-        } catch {
+        } catch (error) {
             setType("error");
             setTitle("Error");
             setMessage("No se pudieron cargar los agendamientos");
             setShowModal(true);
+        } finally {
+            setIsLoading(false);
         }
-
-        setIsLoading(false);
     };
 
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            setDebouncedSearch(filters.search);
-        }, 400);
-
-        return () => clearTimeout(timer);
-    }, [filters.search]);
+    // =========================================================
+    // CARGA INICIAL / CAMBIO DE ESTADO
+    // =========================================================
 
     useEffect(() => {
-        if (user?.rol === "cliente") {
-            fetchAgendamientos();
+        if (!user) return;
+
+        fetchAgendamientos();
+    }, [user, filters.page, filters.size, filters.estado]);
+
+    // =========================================================
+    // FILTRO DE TEXTO EN FRONTEND
+    // =========================================================
+
+    const filteredAgendamientos = agendamientos.filter((item) => {
+        const search = filters.search.trim().toLowerCase();
+
+        // Si no hay texto, muestra todos
+        if (!search) {
+            return true;
         }
-    }, [user]);
 
-    useEffect(() => {
-        if (user?.rol !== "cliente") {
-            fetchAgendamientos();
+        const cliente =
+            `${item.usuarioNombres ?? ""} ${item.usuarioApellidos ?? ""}`;
+
+        const usuarioId = String(item.usuarioId ?? "");
+
+        const placa = String(item.placaVehiculo ?? "");
+
+        const marca = String(item.vehiculoMarca ?? "");
+
+        const modelo = String(item.vehiculoModelo ?? "");
+
+        const estado = String(item.estado ?? "");
+
+        const estadoLabel = {
+            PENDIENTE: "pendiente",
+            CONFIRMADO: "confirmado",
+            SE_PRESENTA: "se presenta",
+            NO_SE_PRESENTA: "no se presenta",
+            CANCELADO: "cancelado",
+        }[item.estado] ?? estado;
+
+        return (
+            cliente.toLowerCase().includes(search) ||
+            usuarioId.toLowerCase().includes(search) ||
+            placa.toLowerCase().includes(search) ||
+            marca.toLowerCase().includes(search) ||
+            modelo.toLowerCase().includes(search) ||
+            estado.toLowerCase().includes(search) ||
+            estadoLabel.toLowerCase().includes(search)
+        );
+    });
+
+    // =========================================================
+    // NO PRESENTADO
+    // =========================================================
+
+    const handleNoShow = async (id) => {
+        setIsLoading(true);
+
+        try {
+            await changeAgendamientoEstado(id, "NO_SE_PRESENTA");
+
+            setMessage("Registrado como no presentado");
+            setType("success");
+            setTitle("Éxito");
+            setShowModal(true);
+
+            await fetchAgendamientos();
+        } catch {
+            setType("error");
+            setTitle("Error");
+            setMessage("No se pudo actualizar el estado");
+            setShowModal(true);
+        } finally {
+            setIsLoading(false);
         }
-    }, [user, filters.page, filters.size, debouncedSearch, filters.estado]);
+    };
+
+    // =========================================================
+    // GUARDAR AGENDAMIENTO
+    // =========================================================
 
     const handleSubmit = async (agendamiento) => {
         if (!agendamiento) {
@@ -123,7 +182,9 @@ export default function AgendamientoView() {
             setSelected(null);
             return;
         }
+
         setIsLoading(true);
+
         try {
             if (selected) {
                 await updateAgendamiento(selected.id, agendamiento);
@@ -132,20 +193,28 @@ export default function AgendamientoView() {
                 await createAgendamiento(agendamiento);
                 setMessage("Agendamiento creado correctamente");
             }
+
             setType("success");
             setTitle("Éxito");
             setShowModal(true);
+
             setIsModalOpen(false);
             setSelected(null);
+
             await fetchAgendamientos();
         } catch (err) {
             setType("error");
             setTitle("Error");
             setMessage(err.message || "Error al guardar");
             setShowModal(true);
+        } finally {
+            setIsLoading(false);
         }
-        setIsLoading(false);
     };
+
+    // =========================================================
+    // COTIZACIÓN
+    // =========================================================
 
     const handleCotizacionSubmit = async (data) => {
         if (!data) {
@@ -162,7 +231,6 @@ export default function AgendamientoView() {
                 agendamientoId: agendamientoParaCotizar.id,
             });
 
-            // Ahora sí cambia el estado
             await changeAgendamientoEstado(
                 agendamientoParaCotizar.id,
                 "SE_PRESENTA",
@@ -182,31 +250,44 @@ export default function AgendamientoView() {
             setTitle("Error");
             setMessage(err.message || "Error al crear la cotización");
             setShowModal(true);
+        } finally {
+            setIsLoading(false);
         }
-
-        setIsLoading(false);
     };
+
+    // =========================================================
+    // ELIMINAR
+    // =========================================================
 
     const handleDelete = async () => {
         if (!itemToDelete) return;
+
         setIsLoading(true);
+
         try {
             await deleteAgendamiento(itemToDelete.id);
+
             setMessage("Agendamiento eliminado correctamente");
             setTitle("Éxito");
             setType("success");
             setShowModal(true);
+
             await fetchAgendamientos();
         } catch {
             setType("error");
             setTitle("Error");
             setMessage("No se pudo eliminar el agendamiento");
             setShowModal(true);
+        } finally {
+            setItemToDelete(null);
+            setConfirmOpen(false);
+            setIsLoading(false);
         }
-        setItemToDelete(null);
-        setConfirmOpen(false);
-        setIsLoading(false);
     };
+
+    // =========================================================
+    // CANCELAR
+    // =========================================================
 
     const handleCancel = async () => {
         if (!itemToDelete) return;
@@ -214,7 +295,10 @@ export default function AgendamientoView() {
         setIsLoading(true);
 
         try {
-            await changeAgendamientoEstado(itemToDelete.id, "CANCELADO");
+            await changeAgendamientoEstado(
+                itemToDelete.id,
+                "CANCELADO",
+            );
 
             setMessage("Agendamiento cancelado correctamente");
             setTitle("Éxito");
@@ -227,21 +311,30 @@ export default function AgendamientoView() {
             setTitle("Error");
             setMessage("No se pudo cancelar el agendamiento");
             setShowModal(true);
+        } finally {
+            setItemToDelete(null);
+            setConfirmOpen(false);
+            setIsLoading(false);
         }
-
-        setItemToDelete(null);
-        setConfirmOpen(false);
-        setIsLoading(false);
     };
 
-    const handleLlegada = async (item) => {
+    // =========================================================
+    // LLEGADA
+    // =========================================================
+
+    const handleLlegada = (item) => {
         setAgendamientoParaCotizar(item);
         setCotizacionModalOpen(true);
     };
 
+    // =========================================================
+    // RENDER
+    // =========================================================
+
     return (
         <>
             {isLoading && <LoadingModal mensaje="Procesando..." />}
+
             {showModal && (
                 <Modal
                     title={title}
@@ -250,6 +343,7 @@ export default function AgendamientoView() {
                     onClose={() => setShowModal(false)}
                 />
             )}
+
             <ConfirmModal
                 isOpen={confirmOpen}
                 title={
@@ -263,13 +357,20 @@ export default function AgendamientoView() {
                         : "¿Deseas eliminar este agendamiento?"
                 }
                 onConfirm={
-                    user?.rol === "cliente" ? handleCancel : handleDelete
+                    user?.rol === "cliente"
+                        ? handleCancel
+                        : handleDelete
                 }
                 onCancel={() => setConfirmOpen(false)}
             />
+
             <FormModal
                 isOpen={isModalOpen}
-                title={selected ? "Editar Agendamiento" : "Nuevo Agendamiento"}
+                title={
+                    selected
+                        ? "Editar Agendamiento"
+                        : "Nuevo Agendamiento"
+                }
                 onClose={() => {
                     setIsModalOpen(false);
                     setSelected(null);
@@ -281,7 +382,6 @@ export default function AgendamientoView() {
                 />
             </FormModal>
 
-            {/* Modal de cotización desde agendamiento */}
             <FormModal
                 isOpen={cotizacionModalOpen}
                 title="Nueva Cotización"
@@ -299,10 +399,12 @@ export default function AgendamientoView() {
             <div className={styles.container}>
                 <div className={styles.header}>
                     <h1 className={styles.title}>Agendamientos</h1>
+
                     <p className={styles.subtitle}>
                         Administra citas y entradas de servicio.
                     </p>
                 </div>
+
                 <AgendamientoFilters
                     filters={filters}
                     onFilterChange={setFilters}
@@ -311,8 +413,9 @@ export default function AgendamientoView() {
                         setIsModalOpen(true);
                     }}
                 />
+
                 <AgendamientoList
-                    agendamientos={agendamientos}
+                    agendamientos={filteredAgendamientos}
                     userRole={user?.rol}
                     onEdit={(item) => {
                         setSelected(item);

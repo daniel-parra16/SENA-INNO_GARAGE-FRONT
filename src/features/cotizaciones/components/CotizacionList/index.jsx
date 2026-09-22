@@ -22,12 +22,12 @@ const formatFecha = (valor) => {
     return isNaN(d)
         ? "—"
         : d.toLocaleString("es-CO", {
-              day: "2-digit",
-              month: "2-digit",
-              year: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-          });
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+        });
 };
 
 export default function CotizacionList({
@@ -168,18 +168,18 @@ export default function CotizacionList({
 
                                                     {item.estado !==
                                                         "RECHAZADA" && (
-                                                        <button
-                                                            className={
-                                                                styles.btnEdit
-                                                            }
-                                                            title="Editar"
-                                                            onClick={() =>
-                                                                onEdit(item)
-                                                            }
-                                                        >
-                                                            <Edit size={15} />
-                                                        </button>
-                                                    )}
+                                                            <button
+                                                                className={
+                                                                    styles.btnEdit
+                                                                }
+                                                                title="Editar"
+                                                                onClick={() =>
+                                                                    onEdit(item)
+                                                                }
+                                                            >
+                                                                <Edit size={15} />
+                                                            </button>
+                                                        )}
 
                                                     <button
                                                         className={

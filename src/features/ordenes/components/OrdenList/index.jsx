@@ -258,7 +258,7 @@ export default function OrdenList({
 
                                                 {canEdit &&
                                                     ESTADO_ANTERIOR[
-                                                        o.estado
+                                                    o.estado
                                                     ] && (
                                                         <button
                                                             className={`${styles.btnIcon} ${styles.btnBack}`}
@@ -268,7 +268,7 @@ export default function OrdenList({
                                                                 handleEstado(
                                                                     o.id,
                                                                     ESTADO_ANTERIOR[
-                                                                        o.estado
+                                                                    o.estado
                                                                     ],
                                                                 )
                                                             }
@@ -280,7 +280,7 @@ export default function OrdenList({
                                                 {canEdit &&
                                                     o.estado !== "ENTREGADA" &&
                                                     o.estado !==
-                                                        "CANCELADA" && (
+                                                    "CANCELADA" && (
                                                         <button
                                                             className={`${styles.btnIcon} ${styles.btnCancel}`}
                                                             data-tooltip="Cancelar orden"
