@@ -1,5 +1,4 @@
 import { apiFetch } from "../../../api/AuthApi";
-import { getUserIdFromToken } from "../../../helpers/authHelper";
 // 🔥 Obtener todos
 export async function getAllVehiculos() {
     return await apiFetch("/vehiculos", {
@@ -35,7 +34,6 @@ export async function createVehiculo(data) {
 export async function updateVehiculo(placa, data) {
     const payload = {
         ...data,
-        actualizado_por: userId,
     };
 
     return await apiFetch(`/vehiculos/${placa}`, {
@@ -53,5 +51,11 @@ export async function deleteVehiculo(placa) {
 export async function getVehiculoByUser(user) {
     return await apiFetch(`/vehiculos/${user}`, {
         method: "get",
+    });
+}
+
+export async function getTiposVehiculo() {
+    return await apiFetch("/vehiculos/tipos", {
+        method: "GET",
     });
 }

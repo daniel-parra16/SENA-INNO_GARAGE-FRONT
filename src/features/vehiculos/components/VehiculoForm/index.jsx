@@ -1,9 +1,24 @@
 import { useState, useEffect } from 'react';
 import styles from './VehiculoForm.module.css';
 import { getUsuariosSimples } from '../../../usuarios/services';
+import { getTiposVehiculo } from '../../services';
+
+const formatEnum = (value) =>
+    value
+        ? value
+              .toLowerCase()
+              .split('_')
+              .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+              .join(' ')
+        : '';
 
 export default function VehiculoForm({ initialData, onSubmit }) {
     const [users, setUsers] = useState([]);
+    const [catalogo, setCatalogo] = useState({
+        tiposVehiculo: [],
+        clasesServicio: [],
+        combustibles: [],
+    });
     const [form, setForm] = useState({
         numero_documento_propietario: '',
         placa: '',
@@ -12,7 +27,10 @@ export default function VehiculoForm({ initialData, onSubmit }) {
         anio: '',
         color: '',
         vin: '',
-        kilometraje: ''
+        kilometraje: '',
+        tipoVehiculo: '',
+        claseServicio: '',
+        combustible: ''
     });
 
     const getUsers = async () => {
@@ -21,11 +39,24 @@ export default function VehiculoForm({ initialData, onSubmit }) {
 
     }
 
+    const getCatalogo = async () => {
+        try {
+            const data = await getTiposVehiculo();
+            setCatalogo({
+                tiposVehiculo: data?.tiposVehiculo || [],
+                clasesServicio: data?.clasesServicio || [],
+                combustibles: data?.combustibles || [],
+            });
+        } catch (err) {
+            console.error('No se pudieron cargar los catálogos de vehículo', err);
+        }
+    }
+
     // 🔥 Cargar datos cuando es edición
     useEffect(() => {
         getUsers();
+        getCatalogo();
         if (initialData) {
-            console.log(initialData);
             setForm({
                 numero_documento_propietario: initialData.numero_documento_propietario || '',
                 placa: initialData.placa || '',
@@ -35,6 +66,9 @@ export default function VehiculoForm({ initialData, onSubmit }) {
                 color: initialData.color || '',
                 vin: initialData.vin || '',
                 kilometraje: initialData.kilometraje || '',
+                tipoVehiculo: initialData.tipoVehiculo || '',
+                claseServicio: initialData.claseServicio || '',
+                combustible: initialData.combustible || '',
                 activo: initialData.activo ?? true
             });
         };
@@ -57,7 +91,10 @@ export default function VehiculoForm({ initialData, onSubmit }) {
         onSubmit({
             ...form,
             anio: form.anio ? Number(form.anio) : null, // 🔥 aquí conviertes
-            kilometraje: form.kilometraje ? Number(form.kilometraje) : null
+            kilometraje: form.kilometraje ? Number(form.kilometraje) : null,
+            tipoVehiculo: form.tipoVehiculo || null,
+            claseServicio: form.claseServicio || null,
+            combustible: form.combustible || null
         });
     };
 
@@ -175,6 +212,57 @@ export default function VehiculoForm({ initialData, onSubmit }) {
                         value={form.kilometraje}
                         onChange={handleChange}
                     />
+                </div>
+
+                <div className={styles.field}>
+                    <label className={styles.label}>Tipo de vehículo</label>
+                    <select
+                        className={styles.input}
+                        name="tipoVehiculo"
+                        value={form.tipoVehiculo}
+                        onChange={handleChange}
+                    >
+                        <option value="">Seleccione un tipo</option>
+                        {catalogo.tiposVehiculo.map((tipo) => (
+                            <option key={tipo} value={tipo}>
+                                {formatEnum(tipo)}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                <div className={styles.field}>
+                    <label className={styles.label}>Clase de servicio</label>
+                    <select
+                        className={styles.input}
+                        name="claseServicio"
+                        value={form.claseServicio}
+                        onChange={handleChange}
+                    >
+                        <option value="">Seleccione una clase</option>
+                        {catalogo.clasesServicio.map((clase) => (
+                            <option key={clase} value={clase}>
+                                {formatEnum(clase)}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                <div className={styles.field}>
+                    <label className={styles.label}>Combustible</label>
+                    <select
+                        className={styles.input}
+                        name="combustible"
+                        value={form.combustible}
+                        onChange={handleChange}
+                    >
+                        <option value="">Seleccione un combustible</option>
+                        {catalogo.combustibles.map((combustible) => (
+                            <option key={combustible} value={combustible}>
+                                {formatEnum(combustible)}
+                            </option>
+                        ))}
+                    </select>
                 </div>
 
             </div>

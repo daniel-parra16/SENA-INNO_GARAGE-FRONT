@@ -5,6 +5,15 @@ import styles from "./VehiculoList.module.css";
 
 const ITEMS_PER_PAGE = 10;
 
+const formatEnum = (value) =>
+    value
+        ? value
+              .toLowerCase()
+              .split("_")
+              .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+              .join(" ")
+        : "—";
+
 export default function VehiculoList({
     vehiculos,
     canEdit = true,
@@ -57,6 +66,9 @@ export default function VehiculoList({
                             <th>Placa</th>
                             <th>Marca</th>
                             <th>Modelo</th>
+                            <th>Tipo</th>
+                            <th>Clase</th>
+                            <th>Combustible</th>
                             <th>Color</th>
                             <th>Registrado por</th>
                             <th>Estado</th>
@@ -67,7 +79,7 @@ export default function VehiculoList({
                     <tbody>
                         {!vehiculos || vehiculos.length === 0 ? (
                             <tr>
-                                <td colSpan={9} className={styles.emptyCell}>
+                                <td colSpan={12} className={styles.emptyCell}>
                                     No hay vehículos registrados
                                 </td>
                             </tr>
@@ -88,6 +100,9 @@ export default function VehiculoList({
                                         <td>{v.placa}</td>
                                         <td>{v.marca}</td>
                                         <td>{v.modelo}</td>
+                                        <td>{formatEnum(v.tipoVehiculo)}</td>
+                                        <td>{formatEnum(v.claseServicio)}</td>
+                                        <td>{formatEnum(v.combustible)}</td>
                                         <td>{v.color}</td>
                                         <td>{v.registrado_por}</td>
 

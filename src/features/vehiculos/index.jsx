@@ -30,6 +30,7 @@ export default function VehiculosView() {
     const [filters, setFilters] = useState({
         search: "",
         status: "all",
+        tipo: "all",
     });
     // 🔥 NUEVO
     const [isLoading, setIsLoading] = useState(false);
@@ -188,7 +189,7 @@ export default function VehiculosView() {
 
     const handleCancelDelete = () => {
         setConfirmOpen(false);
-        setUserToDelete(null);
+        setVehiculoToDelete(null);
     };
 
     const filteredVehiculos = vehiculos.filter((v) => {
@@ -206,7 +207,13 @@ export default function VehiculosView() {
             (filters.status === "active" && v.activo) ||
             (filters.status === "inactive" && !v.activo);
 
-        return searchMatch && statusMatch;
+        // 🚗 TIPO
+        const tipoMatch =
+            !filters.tipo ||
+            filters.tipo === "all" ||
+            v.tipoVehiculo === filters.tipo;
+
+        return searchMatch && statusMatch && tipoMatch;
     });
 
     return (
